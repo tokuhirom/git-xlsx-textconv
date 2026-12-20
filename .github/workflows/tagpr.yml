@@ -1,0 +1,43 @@
+name: tagpr
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  tagpr:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tagpr.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: Songmu/tagpr@73186501bab29a71f1a712b7b2268ee84ba29ed4 # v1.22.1
+        id: tagpr
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # GITHUB_TOKEN で作られた PR では pull_request / push イベントが発火しないため、
+      # テスト (test.yaml) を workflow_dispatch で明示的に走らせる
+      - name: Trigger tests on release PR
+        # On the run that tags a merged release PR, tagpr still reports that PR,
+        # but its branch is gone, so dispatching CI fails and skips the release.
+        if: steps.tagpr.outputs.tag == '' && steps.tagpr.outputs.pull_request != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_REF: ${{ fromJSON(steps.tagpr.outputs.pull_request).head.ref }}
+        run: gh workflow run test.yaml --repo "$GITHUB_REPOSITORY" --ref "$HEAD_REF"
+
+  # GITHUB_TOKEN で push したタグでは release.yml が発火しないため、ここから呼び出す
+  release:
+    needs: tagpr
+    if: needs.tagpr.outputs.tag != ''
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tagpr.outputs.tag }}

@@ -6,6 +6,8 @@ git diff wrapper for xlsx file.
 
 # install
 `$ go install github.com/tokuhirom/git-xlsx-textconv@latest`
+
+Or download a pre-built binary from [GitHub Releases](https://github.com/tokuhirom/git-xlsx-textconv/releases).
     
 # .gitconfig
 

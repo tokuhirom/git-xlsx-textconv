@@ -1,0 +1,9 @@
+# config file for the tagpr in git config format
+# https://github.com/Songmu/tagpr
+[tagpr]
+	releaseBranch = master
+	vPrefix = true
+	versionFile = -
+	# Immutable Releases: GoReleaser creates the GitHub release as a draft,
+	# uploads every asset and publishes it last, so tagpr only pushes the tag.
+	release = false
