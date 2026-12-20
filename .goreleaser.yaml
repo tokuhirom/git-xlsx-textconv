@@ -1,0 +1,28 @@
+version: 2
+
+builds:
+  - main: .
+    binary: git-xlsx-textconv
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: checksums.txt
+
+# tagpr はリリースを作らない(.tagpr の release = false)ので、リリースノートは
+# GoReleaser が GitHub の自動生成ノートで作る。
+changelog:
+  use: github-native
